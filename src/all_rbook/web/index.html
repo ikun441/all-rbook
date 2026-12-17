@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f8">
+  <title>all-rbook · 多账号工作台</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="all-rbook 首页">
+        <span class="brand-mark">R</span>
+        <span><strong>all-rbook</strong><small>内容账号工作台</small></span>
+      </a>
+      <div class="nav-label">工作空间</div>
+      <nav class="navigation" aria-label="主导航">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">⌂</span>总览</button>
+        <button class="nav-item" data-page="search"><span class="nav-icon">⌕</span>帖子查询</button>
+        <button class="nav-item" data-page="publish"><span class="nav-icon">＋</span>发布内容</button>
+        <button class="nav-item" data-page="notifications"><span class="nav-icon">◉</span>通知</button>
+        <button class="nav-item" data-page="messages"><span class="nav-icon">▤</span>站内消息</button>
+        <button class="nav-item" data-page="activity"><span class="nav-icon">↗</span>操作记录</button>
+      </nav>
+      <div class="nav-label accounts-label">账号</div>
+      <div id="sidebar-accounts" class="sidebar-accounts"><div class="muted small">正在加载账号…</div></div>
+      <button class="nav-item manage-accounts" data-page="accounts"><span class="nav-icon">⚙</span>账号管理</button>
+      <div class="sidebar-foot"><span class="status-dot"></span>本地服务已连接</div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menu-toggle" aria-label="打开导航">☰</button>
+        <div class="breadcrumbs"><span>工作空间</span><span class="crumb-sep">/</span><strong id="page-title">总览</strong></div>
+        <div class="top-actions">
+          <label class="account-picker-label" for="global-account">当前账号</label>
+          <select id="global-account" class="account-picker" aria-label="选择当前账号"><option value="">选择账号</option></select>
+          <button class="button button-quiet api-token-button" id="api-token-button" type="button" title="设置服务端 API 访问令牌">API 密钥</button>
+          <span class="avatar avatar-brand">R</span>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page active" id="page-overview">
+          <div class="page-heading heading-row">
+            <div><p class="eyebrow">ALL YOUR ACCOUNTS, ONE PLACE</p><h1>早上好，今天想做点什么？</h1><p class="lead">统一查看账号状态、发现内容并管理互动。</p></div>
+            <button class="button button-primary" data-go="publish">＋ 发布新内容</button>
+          </div>
+          <div class="stat-grid" id="overview-stats"></div>
+          <div class="section-heading"><div><h2>内容动态</h2><p>来自所选账号的最新帖子</p></div><button class="button button-quiet" id="refresh-feed">刷新动态 <span>↻</span></button></div>
+          <div id="feed-list" class="feed-grid"><div class="empty-state">选择账号后加载内容动态。</div></div>
+        </section>
+
+        <section class="page" id="page-search">
+          <div class="page-heading"><p class="eyebrow">DISCOVER</p><h1>帖子查询</h1><p class="lead">按关键词搜索公开内容，查看帖子详情并进行评论互动。</p></div>
+          <form id="search-form" class="search-bar"><span class="search-symbol">⌕</span><input name="query" required maxlength="200" placeholder="试试搜索：周末去哪儿、咖啡探店…" aria-label="搜索关键词"><button class="button button-primary" type="submit">搜索</button></form>
+          <div class="result-caption" id="search-caption"></div>
+          <div id="search-results" class="feed-grid"><div class="empty-state">输入关键词，开始查找帖子。</div></div>
+          <div class="section-heading" style="margin-top:32px"><div><h2>用户查询</h2><p>按用户 ID 或主页链接查看资料与公开笔记</p></div></div>
+          <form id="user-keyword-form" class="search-bar" style="margin-bottom:12px"><span class="search-symbol">◎</span><input name="query" required maxlength="100" placeholder="按昵称关键词搜索用户" aria-label="用户昵称关键词"><button class="button button-secondary" type="submit">搜索用户</button></form>
+          <div id="user-search-results" class="feed-grid" hidden></div>
+          <form id="user-search-form" class="search-bar"><span class="search-symbol">◎</span><input name="user_id" required maxlength="500" placeholder="输入用户 ID 或小红书主页链接" aria-label="用户 ID 或主页链接"><button class="button button-secondary" type="submit">查询用户</button></form>
+          <div class="section-heading" style="margin-top:24px"><div><h2>当前账号的笔记</h2><p>查看当前登录账号发布的笔记</p></div><button class="button button-quiet" id="load-own-notes" type="button">加载我的笔记 ↻</button></div>
+          <div id="own-notes-results" class="feed-grid"><div class="empty-state">选择账号后查看自己的笔记。</div></div>
+          <div id="user-results" hidden style="margin-top:18px"></div>
+        </section>
+
+        <section class="page" id="page-publish">
+          <div class="page-heading"><p class="eyebrow">CREATE</p><h1>发布内容</h1><p class="lead">选择账号，编辑标题与正文后提交发布。</p></div>
+          <div class="publish-layout">
+            <form id="publish-form" class="panel publish-form">
+              <div class="form-row"><label for="publish-account">发布账号</label><select id="publish-account" name="account_id" required></select></div>
+              <div class="form-row"><label for="publish-title">标题 <span class="counter">最多 100 字</span></label><input id="publish-title" name="title" required maxlength="100" placeholder="给这篇笔记起个标题"></div>
+              <div class="form-row"><label for="publish-content">正文</label><textarea id="publish-content" name="content" required maxlength="5000" rows="8" placeholder="分享你的想法、经历或发现…"></textarea><span class="field-hint">请遵守平台规则，并确认你有权发布所选素材。</span></div>
+              <div class="form-row"><label for="publish-media">图片或视频 <span class="counter">最多 18 张图片，或单个视频</span></label><input id="publish-media" name="media_files" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/x-m4v,video/webm,.m4v"><span class="field-hint">文件会上传到本机 all-rbook 媒体目录；单个文件最大 200 MB。</span></div>
+              <div class="form-row"><label for="publish-topics">话题标签 <span class="counter">逗号分隔，可选</span></label><input id="publish-topics" name="topics" placeholder="周末,生活记录"></div>
+              <div class="form-footer"><span class="muted small" id="publish-status">发布前请确认目标账号。</span><button class="button button-primary" type="submit">发布笔记 <span>→</span></button></div>
+            </form>
+            <aside class="publish-aside"><div class="tip-card"><span class="tip-icon">✦</span><h3>发布前检查</h3><ul><li>确认账号登录状态正常</li><li>标题简洁清晰，正文易读</li><li>检查图片和视频是否可用</li><li>避免短时间内重复发布</li></ul></div><div class="notice-card"><strong>安全提示</strong><p>账号操作会记录在本地日志中。登录态保存在该账号独立的浏览器配置目录。</p></div></aside>
+          </div>
+        </section>
+
+        <section class="page" id="page-notifications">
+          <div class="page-heading heading-row"><div><p class="eyebrow">UPDATES</p><h1>通知</h1><p class="lead">查看所选账号收到的互动提醒。</p></div><button class="button button-secondary" id="refresh-notifications">刷新通知 ↻</button></div>
+          <div id="notification-list" class="panel list-panel"><div class="empty-state">选择账号后查看通知。</div></div>
+        </section>
+
+        <section class="page" id="page-messages">
+          <div class="page-heading heading-row"><div><p class="eyebrow">INBOX</p><h1>站内消息</h1><p class="lead">浏览会话列表并查看最近消息。</p></div><button class="button button-secondary" id="refresh-messages">刷新会话 ↻</button></div>
+          <div class="message-layout"><div id="conversation-list" class="panel conversation-list"><div class="empty-state">选择账号后加载会话。</div></div><div id="conversation-detail" class="panel conversation-detail"><div class="empty-state">选择一个会话以查看消息。</div></div></div>
+        </section>
+
+        <section class="page" id="page-activity">
+          <div class="page-heading heading-row"><div><p class="eyebrow">AUDIT TRAIL</p><h1>操作记录</h1><p class="lead">查看账号最近执行的任务及结果。</p></div><button class="button button-secondary" id="refresh-operations">刷新记录 ↻</button></div>
+          <div id="operation-list" class="panel list-panel"><div class="empty-state">选择账号后查看操作记录。</div></div>
+        </section>
+
+        <section class="page" id="page-accounts">
+          <div class="page-heading heading-row"><div><p class="eyebrow">ACCOUNT CENTER</p><h1>账号管理</h1><p class="lead">每个账号使用独立的浏览器配置和登录状态。</p></div><button class="button button-primary" id="add-account">＋ 添加账号</button></div>
+          <div id="account-table-wrap" class="panel table-panel"></div>
+          <div class="account-footnote"><span class="status-dot"></span>登录会在本机的 Camoufox 窗口中完成。all-rbook 不会向页面展示 Cookie。</div>
+        </section>
+
+        <section class="page" id="page-note-detail">
+          <button class="back-link" id="back-from-note">← 返回帖子列表</button>
+          <div id="note-detail-content"><div class="loading-state">正在加载帖子…</div></div>
+        </section>
+      </div>
+      <footer class="app-footer"><span>all-rbook <span id="app-version"></span></span><span>多账号 · 多平台 · 统一管理</span></footer>
+    </main>
+  </div>
+
+  <dialog id="account-dialog" class="modal">
+    <form id="account-form" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">ACCOUNT SETUP</p><h2 id="account-dialog-title">添加账号</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="关闭">×</button></div>
+      <input type="hidden" name="id">
+      <div class="form-row"><label for="account-platform">平台</label><select id="account-platform" name="platform" required><option value="xiaohongshu">小红书</option><option value="rednote">REDnote</option></select></div>
+      <div class="form-row"><label for="account-name">账号名称</label><input id="account-name" name="name" required maxlength="100" placeholder="例如：品牌主账号"></div>
+      <div class="form-row"><label for="account-profile">主页链接 <span class="counter">可选</span></label><input id="account-profile" name="profile_url" maxlength="500" placeholder="https://www.xiaohongshu.com/user/profile/…"></div>
+      <label class="check-row"><input type="checkbox" name="enabled" checked><span>启用该账号</span></label>
+      <div class="form-footer"><button class="button button-secondary" type="button" data-close-dialog>取消</button><button class="button button-primary" type="submit">保存账号</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="reply-dialog" class="modal modal-small">
+    <form id="reply-form" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">REPLY</p><h2>回复评论</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="关闭">×</button></div>
+      <input type="hidden" name="note_id"><input type="hidden" name="comment_id">
+      <div class="form-row"><label for="reply-content">回复内容</label><textarea id="reply-content" name="content" required maxlength="1000" rows="4" placeholder="写下你的回复…"></textarea></div>
+      <div class="form-footer"><button class="button button-secondary" type="button" data-close-dialog>取消</button><button class="button button-primary" type="submit">发送回复</button></div>
+    </form>
+  </dialog>
+  <dialog id="qr-dialog" class="modal modal-small">
+    <form method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">ACCOUNT LOGIN</p><h2 id="qr-dialog-title">扫码登录</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="关闭">×</button></div>
+      <div id="qr-dialog-content" class="qr-preview"><div class="empty-state">正在获取登录二维码…</div></div>
+      <div class="form-footer"><span class="muted small" id="qr-login-state"></span><div><button class="button button-quiet" id="qr-retry" type="button" hidden>重试</button><button class="button button-secondary" id="qr-check-status" type="button" hidden>检查登录</button><button class="button button-secondary" type="button" data-close-dialog>关闭</button></div></div>
+    </form>
+  </dialog>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
